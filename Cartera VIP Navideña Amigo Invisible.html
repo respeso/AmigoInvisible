@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pase VIP · Amigo Invisible Edición Navidad</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka, Inter y Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para celebración -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-xmas-dark: #14090C;
+            --bg-xmas-forest: #0B1F17;
+            --gold-champagne: #F5D076;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #14090C;
+            background-image: 
+                radial-gradient(circle at 18% 12%, rgba(185, 28, 28, 0.32) 0%, transparent 48%),
+                radial-gradient(circle at 84% 35%, rgba(6, 78, 59, 0.38) 0%, transparent 52%),
+                radial-gradient(circle at 50% 90%, rgba(217, 119, 6, 0.18) 0%, transparent 55%),
+                linear-gradient(165deg, #1B0B10 0%, #0E1F18 55%, #160A0E 100%);
+            color: #FDF8F2;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-ticket {
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Copos de nieve cayendo suavemente en segundo plano */
+        .snow-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10%;
+            color: rgba(255, 250, 240, 0.42);
+            user-select: none;
+            animation: snowfall linear infinite;
+            text-shadow: 0 0 6px rgba(253, 224, 71, 0.25);
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-5vh) translateX(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(50vh) translateX(14px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(108vh) translateX(-10px) rotate(360deg);
+            }
+        }
+
+        /* Estilo de ticket físico con bordes troquelados laterales */
+        .ticket-card {
+            position: relative;
+            z-index: 5;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+
+        .ticket-card:active {
+            transform: scale(0.985);
+        }
+
+        /* Muescas circulares laterales simulando el troquelado del ticket */
+        .ticket-notch-left,
+        .ticket-notch-right {
+            position: absolute;
+            top: 66%;
+            width: 24px;
+            height: 24px;
+            background-color: #131112;
+            border-radius: 9999px;
+            transform: translateY(-50%);
+            z-index: 10;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+        }
+
+        .ticket-notch-left {
+            left: -12px;
+        }
+
+        .ticket-notch-right {
+            right: -12px;
+        }
+
+        /* Línea punteada de corte del ticket */
+        .ticket-divider {
+            border-top: 2px dashed rgba(120, 53, 15, 0.22);
+        }
+
+        /* Franja decorativa tipo bastón de caramelo */
+        .candy-cane-strip {
+            background: repeating-linear-gradient(
+                -45deg,
+                #B91C1C,
+                #B91C1C 10px,
+                #FEF2F2 10px,
+                #FEF2F2 20px,
+                #047857 20px,
+                #047857 30px,
+                #FEF2F2 30px,
+                #FEF2F2 40px
+            );
+        }
+
+        /* Sello permanente de CANJEADO estilo tinta navideña */
+        .redeemed-stamp {
+            position: absolute;
+            top: 43%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-14deg) scale(1);
+            border: 4px solid #B91C1C;
+            color: #B91C1C;
+            background: rgba(255, 251, 245, 0.94);
+            padding: 6px 18px;
+            border-radius: 12px;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1.45rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            box-shadow: 0 8px 24px rgba(185, 28, 28, 0.35), inset 0 0 0 2px rgba(217, 119, 6, 0.35);
+            z-index: 20;
+            pointer-events: none;
+            animation: stampSlam 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes stampSlam {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) rotate(-25deg) scale(2.4);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) rotate(-14deg) scale(1);
+            }
+        }
+
+        /* Alarma parpadeante al finalizar el temporizador de 1:30 */
+        @keyframes pulseAlarm {
+            0%, 100% { background-color: #B91C1C; }
+            50% { background-color: #065F46; }
+        }
+
+        .alarm-flashing {
+            animation: pulseAlarm 0.6s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pb-12 px-4">
+
+    <!-- Capa de copos de nieve ambientales -->
+    <div id="snow-layer" class="snow-container" aria-hidden="true"></div>
+
+    <!-- Contenedor principal adaptado a móvil -->
+    <div class="relative z-10 w-full max-w-md mx-auto pt-5">
+
+        <!-- Cabecera VIP Festiva Edición Navidad -->
+        <header class="relative bg-gradient-to-br from-red-800 via-red-900 to-emerald-950 rounded-3xl p-5 shadow-2xl border-2 border-amber-300/45 mb-6 overflow-hidden">
+            <!-- Borde superior estilo bastón de caramelo -->
+            <div class="candy-cane-strip h-2 w-full absolute top-0 left-0 opacity-90"></div>
+
+            <!-- Destellos decorativos -->
+            <div class="absolute -top-10 -right-10 w-36 h-36 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-8 -left-8 w-28 h-28 bg-emerald-400/15 rounded-full blur-xl pointer-events-none"></div>
+            
+            <div class="flex items-center justify-between mb-2 mt-1">
+                <span class="inline-flex items-center gap-1.5 bg-black/30 backdrop-blur-sm text-amber-200 border border-amber-300/30 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                    <span>🎄</span> Especial Navidad
+                </span>
+                <span id="counter-badge" class="bg-amber-300 text-red-950 font-extrabold text-xs px-3 py-1 rounded-full shadow-md">
+                    5 / 5 disponibles
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2.5 mt-2">
+                <span class="text-3xl drop-shadow" aria-hidden="true">🎁</span>
+                <h1 class="text-2xl sm:text-3xl font-bold text-amber-50 leading-tight drop-shadow-sm">
+                    Pase VIP · Amigo Invisible Edición Navidad
+                </h1>
+            </div>
+
+            <p class="text-amber-100/90 text-sm font-medium mt-1.5">
+                Cartera oficial del grupo para sobrevivir (y reír) en esta cena navideña ✨
+            </p>
+
+            <!-- Mini instructivo de uso -->
+            <div class="mt-4 bg-black/30 backdrop-blur-md rounded-2xl p-3 flex items-start gap-2.5 border border-amber-200/20">
+                <span class="text-lg leading-none mt-0.5">🎅</span>
+                <p class="text-xs text-amber-50/95 leading-relaxed">
+                    <strong>Reglas de la mesa:</strong> Toca cualquier ticket para desplegar su letra pequeña o pulsa <strong>«Canjear ahora»</strong> delante del grupo para activar tu privilegio navideño.
+                </p>
+            </div>
+        </header>
+
+        <!-- Lista de Vales / Tickets -->
+        <main id="tickets-container" class="space-y-5">
+            <!-- Renderizado dinámico mediante JavaScript -->
+        </main>
+
+        <!-- Pie de página navideño definitivo (sin botón de reinicio) -->
+        <footer class="mt-10 pt-6 border-t border-amber-200/15 text-center space-y-2">
+            <p class="text-xs text-amber-200/80 font-medium">
+                🎄 Edición Oficial · Amigo Invisible Navideño 🎄
+            </p>
+            <p class="text-xs text-amber-100/60 leading-relaxed max-w-xs mx-auto">
+                Cada vale es de un solo uso y queda sellado permanentemente al canjearlo. Falsificar un ticket conlleva cantar un villancico a capela.
+            </p>
+        </footer>
+    </div>
+
+    <!-- MODAL 1: Confirmación de Canje -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity">
+        <div class="bg-gradient-to-b from-stone-900 to-red-950 border-2 border-amber-400/40 w-full max-w-sm rounded-3xl p-6 shadow-2xl transform transition-all">
+            <div id="modal-confirm-icon" class="w-16 h-16 rounded-2xl bg-amber-400/20 border border-amber-300/30 text-amber-300 flex items-center justify-center text-3xl mx-auto mb-4 shadow-inner">
+                🎁
+            </div>
+            <h3 id="modal-confirm-title" class="text-xl font-bold text-center text-amber-50 mb-2">
+                ¿Canjear este vale navideño?
+            </h3>
+            <p id="modal-confirm-desc" class="text-sm text-amber-100/85 text-center leading-relaxed mb-4">
+                Enséñalo al grupo para hacerlo oficial. Quedará sellado como usado en tu móvil y no se podrá volver a utilizar.
+            </p>
+            <div class="bg-black/35 rounded-2xl p-3 mb-5 border border-amber-300/20">
+                <p class="text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1">📜 Letra pequeña de Santa</p>
+                <p id="modal-confirm-fineprint" class="text-xs text-amber-50/85 italic"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btn-confirm-cancel" type="button" class="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-amber-100 font-semibold text-sm transition-colors">
+                    Guardar luego
+                </button>
+                <button id="btn-confirm-ok" type="button" class="py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-red-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition-all">
+                    🎄 ¡Canjear ya!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Temporizador Gigante de Silencio (01:30) -->
+    <div id="modal-timer" class="fixed inset-0 z-50 hidden flex-col items-center justify-between p-6 bg-gradient-to-b from-red-950 via-stone-950 to-emerald-950 text-white transition-colors">
+        <div class="w-full max-w-md flex items-center justify-between pt-2">
+            <span class="inline-flex items-center gap-2 bg-red-600/30 border border-amber-300/40 text-amber-200 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
+                🔔 Ley del Silencio Navideño
+            </span>
+            <button id="btn-timer-close" type="button" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-100 font-bold text-lg">
+                ✕
+            </button>
+        </div>
+
+        <div class="text-center my-auto w-full max-w-md">
+            <p class="text-amber-300 font-display text-xl sm:text-2xl font-bold uppercase tracking-wide mb-2">
+                🤫 ¡SHHH! MODO NOCHE DE PAZ
+            </p>
+            <p class="text-amber-100/85 text-sm mb-8 px-4">
+                Enséñale esta pantalla a la persona silenciada. Cualquier palabra invalidará su defensa navideña.
+            </p>
+
+            <!-- Reloj digital gigante -->
+            <div class="relative mx-auto w-64 h-64 sm:w-72 sm:h-72 rounded-full border-8 border-amber-300/40 flex flex-col items-center justify-center bg-black/55 shadow-[0_0_55px_rgba(245,158,11,0.28)]">
+                <span class="text-2xl mb-1" aria-hidden="true">🎅</span>
+                <span id="timer-display" class="font-mono-ticket text-6xl sm:text-7xl font-bold tracking-tight text-amber-50">
+                    01:30
+                </span>
+                <span id="timer-status-text" class="text-xs uppercase tracking-widest text-amber-300 font-semibold mt-2">
+                    Listo para iniciar
+                </span>
+            </div>
+        </div>
+
+        <div class="w-full max-w-md space-y-3 pb-4">
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btn-timer-toggle" type="button" class="py-4 px-5 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 border border-amber-300/30 text-white font-bold text-base shadow-lg shadow-red-900/40 transition-all">
+                    ▶ Iniciar 1:30
+                </button>
+                <button id="btn-timer-reset" type="button" class="py-4 px-5 rounded-2xl bg-white/10 hover:bg-white/15 text-amber-100 font-semibold text-base transition-colors">
+                    ↺ Reiniciar reloj
+                </button>
+            </div>
+            <label class="flex items-center justify-center gap-2 text-xs text-amber-200/80 pt-1 cursor-pointer select-none">
+                <input id="timer-sound-toggle" type="checkbox" checked class="rounded accent-amber-400 w-4 h-4">
+                <span>Activar campanilla de aviso y bocina final</span>
+            </label>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 0. GENERADOR LIGERO DE COPOS DE NIEVE
+        // ==========================================
+        function createSnowflakes() {
+            const container = document.getElementById('snow-layer');
+            if (!container) return;
+            const flakes = ['❄', '❅', '✦', '•'];
+            const count = 22;
+
+            for (let i = 0; i < count; i++) {
+                const span = document.createElement('span');
+                span.className = 'snowflake';
+                span.textContent = flakes[i % flakes.length];
+                span.style.left = `${Math.random() * 100}%`;
+                span.style.fontSize = `${Math.random() * 10 + 10}px`;
+                span.style.opacity = `${Math.random() * 0.45 + 0.18}`;
+                span.style.animationDuration = `${Math.random() * 10 + 11}s`;
+                span.style.animationDelay = `-${Math.random() * 15}s`;
+                container.appendChild(span);
+            }
+        }
+
+        // ==========================================
+        // 1. DATOS DE LOS 5 TICKETS NAVIDEÑOS
+        // ==========================================
+        const TICKETS_DATA = [
+            {
+                id: 'cambio-tema',
+                code: 'NOEL-01',
+                emoji: '🎄',
+                cornerOrnament: '✨',
+                badge: 'Salvavidas Navideño',
+                title: 'Cambio de Tema Express',
+                description: '«Esto no es que aquí vale por un cambio de tema». Úsalo para cortar al instante cualquier bucle infinito, drama familiar o debate aburrido de sobremesa.',
+                finePrint: 'Válido incluso si alguien acaba de empezar con "pues yo este año..." o saca temas de dietas de enero, trabajo o política.',
+                theme: {
+                    bg: 'from-red-50 via-rose-50 to-amber-50',
+                    headerBg: 'bg-gradient-to-r from-red-700 to-red-800',
+                    accentText: 'text-red-950',
+                    badgeBg: 'bg-red-100 text-red-900 border border-red-200',
+                    btnBg: 'bg-red-700 hover:bg-red-800 text-amber-50'
+                }
+            },
+            {
+                id: 'boton-mute',
+                code: 'NOEL-02',
+                emoji: '🔔',
+                cornerOrnament: '🤫',
+                badge: 'Poder Supremo',
+                title: 'Botón de Mute Navideño (1:30 min)',
+                description: '«Te silencio por 1:30 minutos». Activa el cronómetro gigante oficial. La persona elegida del grupo deberá guardar silencio absoluto durante 90 segundos.',
+                finePrint: 'Se permiten caras de indignación y gestos dramáticos, pero cero palabras, villancicos tarareados o suspiros sonoros.',
+                hasTimer: true,
+                theme: {
+                    bg: 'from-emerald-50 via-teal-50 to-amber-50',
+                    headerBg: 'bg-gradient-to-r from-emerald-800 to-emerald-900',
+                    accentText: 'text-emerald-950',
+                    badgeBg: 'bg-emerald-100 text-emerald-900 border border-emerald-200',
+                    btnBg: 'bg-emerald-700 hover:bg-emerald-800 text-amber-50'
+                }
+            },
+            {
+                id: 'racion-extra',
+                code: 'NOEL-03',
+                emoji: '🍗',
+                cornerOrnament: '🍬',
+                badge: 'Banquete Real',
+                title: 'Ración Extra en la Mesa',
+                description: '«Puedo pedir ración extra». Prioridad absoluta y sin juzgar para repetir plato, quedarte la última croqueta, un trozo extra de turrón o pedir otro postre.',
+                finePrint: 'Nadie en la mesa puede soltar el clásico "¿Seguro que te cabe?" ni mirar con envidia tu plato.',
+                theme: {
+                    bg: 'from-amber-50 via-yellow-50 to-orange-50',
+                    headerBg: 'bg-gradient-to-r from-amber-600 to-yellow-600',
+                    accentText: 'text-amber-950',
+                    badgeBg: 'bg-amber-200/80 text-amber-950 border border-amber-300',
+                    btnBg: 'bg-amber-600 hover:bg-amber-700 text-white'
+                }
+            },
+            {
+                id: 'inmunidad-villancico',
+                code: 'NOEL-04',
+                emoji: '🛡️',
+                cornerOrnament: '❄️',
+                badge: 'Escudo Invernal',
+                title: 'Inmunidad Express · Villancico / Brindi-Prenda',
+                description: 'Escaqueo oficial de una ronda, prenda, pregunta comprometida o de tener que improvisar el discurso lacrimógeno del brindis navideño.',
+                finePrint: 'Este escudo permite señalar con el dedo a otra persona del grupo para que haga la prenda o el brindis en tu lugar.',
+                theme: {
+                    bg: 'from-slate-50 via-sky-50 to-indigo-50',
+                    headerBg: 'bg-gradient-to-r from-slate-800 to-blue-950',
+                    accentText: 'text-slate-900',
+                    badgeBg: 'bg-sky-100 text-sky-950 border border-sky-200',
+                    btnBg: 'bg-slate-800 hover:bg-slate-900 text-amber-200'
+                }
+            },
+            {
+                id: 'complice-navideno',
+                code: 'NOEL-05',
+                emoji: '🎅',
+                cornerOrnament: '🎁',
+                badge: 'Alianza de Elfos',
+                title: 'Cómplice por un rato',
+                description: 'Obliga a una persona del grupo a secundar una broma, darte la razón en todo durante 5 minutos o ir a pedir algo a la barra/cocina por ti.',
+                finePrint: 'El cómplice deberá asentir con espíritu navideño y añadir frases como "Totalmente de acuerdo" o "Qué gran verdad".',
+                theme: {
+                    bg: 'from-rose-50 via-pink-50 to-amber-50',
+                    headerBg: 'bg-gradient-to-r from-rose-900 to-red-950',
+                    accentText: 'text-rose-950',
+                    badgeBg: 'bg-rose-100 text-rose-900 border border-rose-200',
+                    btnBg: 'bg-rose-800 hover:bg-rose-900 text-amber-100'
+                }
+            }
+        ];
+
+        // ==========================================
+        // 2. ESTADO Y PERSISTENCIA (LOCALSTORAGE)
+        // ==========================================
+        const STORAGE_KEY = 'amigo_invisible_navidad_v1';
+        let redeemedIds = [];
+        let expandedTicketId = null;
+        let pendingRedeemId = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        redeemedIds = parsed;
+                    }
+                }
+            } catch (e) {
+                redeemedIds = [];
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(redeemedIds));
+            } catch (e) {
+                // Ignorar si el almacenamiento privado bloquea escritura
+            }
+        }
+
+        // ==========================================
+        // 3. EFECTOS SONOROS NATIVOS (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, startTime, duration, type = 'triangle', volume = 0.14) {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.02);
+        }
+
+        function playCelebrateSound() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                // Melodía festiva de campanillas ("Jingle" acorde)
+                playTone(659.25, now, 0.14, 'triangle', 0.16);        // E5
+                playTone(659.25, now + 0.16, 0.14, 'triangle', 0.16); // E5
+                playTone(659.25, now + 0.32, 0.28, 'triangle', 0.18); // E5
+                playTone(783.99, now + 0.48, 0.25, 'sine', 0.16);     // G5
+                playTone(1046.50, now + 0.65, 0.45, 'triangle', 0.2); // C6
+            } catch (e) {}
+        }
+
+        function playBeep(freq = 880, duration = 0.08) {
+            try {
+                const soundEnabled = document.getElementById('timer-sound-toggle')?.checked;
+                if (!soundEnabled) return;
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                playTone(freq, ctx.currentTime, duration, 'sine', 0.14);
+            } catch (e) {}
+        }
+
+        function playAlarmHorn() {
+            try {
+                const soundEnabled = document.getElementById('timer-sound-toggle')?.checked;
+                if (!soundEnabled) return;
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                // Aviso final tipo bocina/campana doble
+                playTone(587.33, now, 0.18, 'sawtooth', 0.14);
+                playTone(587.33, now + 0.22, 0.18, 'sawtooth', 0.14);
+                playTone(880.00, now + 0.44, 0.48, 'triangle', 0.22);
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 4. RENDERIZADO DE LA CARTERA DE TICKETS
+        // ==========================================
+        function renderTickets() {
+            const container = document.getElementById('tickets-container');
+            const counterBadge = document.getElementById('counter-badge');
+            
+            const availableCount = TICKETS_DATA.length - redeemedIds.length;
+            counterBadge.textContent = `${availableCount} / ${TICKETS_DATA.length} disponibles`;
+
+            container.innerHTML = '';
+
+            TICKETS_DATA.forEach(ticket => {
+                const isRedeemed = redeemedIds.includes(ticket.id);
+                const isExpanded = expandedTicketId === ticket.id;
+
+                const card = document.createElement('article');
+                card.className = `ticket-card rounded-3xl bg-gradient-to-br ${ticket.theme.bg} text-slate-900 shadow-2xl overflow-hidden border-2 border-amber-300/60 ${isRedeemed ? 'opacity-85' : ''}`;
+
+                card.innerHTML = `
+                    <!-- Muescas laterales de troquel -->
+                    <div class="ticket-notch-left"></div>
+                    <div class="ticket-notch-right"></div>
+
+                    <!-- Sello permanente de CANJEADO si ya fue utilizado -->
+                    ${isRedeemed ? `<div class="redeemed-stamp">CANJEADO</div>` : ''}
+
+                    <!-- Franja superior navideña del cupón -->
+                    <div class="${ticket.theme.headerBg} px-5 py-2.5 flex items-center justify-between text-amber-50 border-b border-amber-300/30">
+                        <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="text-base leading-none">${ticket.emoji}</span> ${ticket.badge}
+                        </span>
+                        <span class="font-mono-ticket text-xs text-amber-200 bg-black/25 px-2.5 py-0.5 rounded-full border border-amber-300/20">
+                            ${ticket.cornerOrnament} #${ticket.code}
+                        </span>
+                    </div>
+
+                    <!-- Cuerpo principal del ticket (pulsable para ver letra pequeña) -->
+                    <div class="p-5 cursor-pointer select-none" onclick="toggleTicketDetails('${ticket.id}')">
+                        <div class="flex items-start justify-between gap-3">
+                            <h2 class="text-xl font-bold ${ticket.theme.accentText} leading-snug">
+                                ${ticket.title}
+                            </h2>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${ticket.theme.badgeBg} shrink-0">
+                                ${isExpanded ? 'Cerrar ▲' : 'Condiciones ▼'}
+                            </span>
+                        </div>
+
+                        <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+                            ${ticket.description}
+                        </p>
+
+                        <!-- Letra pequeña desplegable al tocar el vale -->
+                        <div class="${isExpanded ? 'block' : 'hidden'} mt-3.5 pt-3 border-t border-amber-900/15 text-xs text-slate-700 bg-white/80 rounded-2xl p-3.5 shadow-inner">
+                            <span class="font-bold text-red-900 flex items-center gap-1 mb-1">
+                                <span>📜</span> Letra pequeña navideña:
+                            </span>
+                            ${ticket.finePrint}
+                        </div>
+                    </div>
+
+                    <!-- Línea punteada de corte y zona de acción -->
+                    <div class="ticket-divider mx-4"></div>
+
+                    <div class="px-5 py-3.5 bg-amber-100/40 flex items-center justify-between gap-2">
+                        ${ticket.hasTimer ? `
+                            <button type="button" onclick="openTimerModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-red-900 hover:bg-red-950 text-amber-100 border border-amber-400/30 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition-transform active:scale-95">
+                                <span>⏱️</span> Reloj 01:30
+                            </button>
+                        ` : `
+                            <span class="text-[11px] font-mono-ticket text-amber-950/70 uppercase">
+                                ${isRedeemed ? '🎄 Vale ya utilizado' : '✨ 1 Uso · Válido en grupo'}
+                            </span>
+                        `}
+
+                        ${isRedeemed ? `
+                            <button type="button" disabled class="py-2.5 px-4 rounded-xl bg-stone-300 text-stone-600 font-bold text-xs sm:text-sm cursor-not-allowed">
+                                ✓ Usado
+                            </button>
+                        ` : `
+                            <button type="button" onclick="openConfirmModal('${ticket.id}')" class="${ticket.hasTimer ? 'flex-1' : ''} py-2.5 px-4 rounded-xl ${ticket.theme.btnBg} font-bold text-xs sm:text-sm shadow-md transition-transform active:scale-95">
+                                Canjear ahora
+                            </button>
+                        `}
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // Alternar detalles / letra pequeña al pulsar la tarjeta
+        window.toggleTicketDetails = function(id) {
+            expandedTicketId = (expandedTicketId === id) ? null : id;
+            renderTickets();
+        };
+
+        // ==========================================
+        // 5. FLUJO DE CANJE Y CONFETI NAVIDEÑO
+        // ==========================================
+        window.openConfirmModal = function(id) {
+            const ticket = TICKETS_DATA.find(t => t.id === id);
+            if (!ticket || redeemedIds.includes(id)) return;
+
+            pendingRedeemId = id;
+            document.getElementById('modal-confirm-icon').textContent = ticket.emoji;
+            document.getElementById('modal-confirm-title').textContent = `¿Canjear "${ticket.title}"?`;
+            document.getElementById('modal-confirm-desc').textContent = 'Enséñalo al grupo para hacerlo oficial. Al confirmar quedará sellado como usado en tu móvil y no se podrá reiniciar.';
+            document.getElementById('modal-confirm-fineprint').textContent = ticket.finePrint;
+
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingRedeemId = null;
+        }
+
+        function confirmRedeem() {
+            if (!pendingRedeemId) return;
+            const redeemedTicket = TICKETS_DATA.find(t => t.id === pendingRedeemId);
+
+            if (!redeemedIds.includes(pendingRedeemId)) {
+                redeemedIds.push(pendingRedeemId);
+                saveState();
+            }
+
+            closeConfirmModal();
+            renderTickets();
+            playCelebrateSound();
+
+            // Lanzar confeti en colores navideños (rojo, verde, dorado, blanco)
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 75,
+                    origin: { y: 0.65 },
+                    colors: ['#DC2626', '#16A34A', '#FACC15', '#FFFFFF']
+                });
+            }
+
+            // Si es el ticket de Mute, abrir el temporizador directamente tras un breve instante
+            if (redeemedTicket && redeemedTicket.hasTimer) {
+                setTimeout(() => {
+                    openTimerModal(true);
+                }, 650);
+            }
+        }
+
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btn-confirm-ok').addEventListener('click', confirmRedeem);
+
+        // ==========================================
+        // 6. TEMPORIZADOR DE SILENCIO (01:30 MIN)
+        // ==========================================
+        let timerSeconds = 90;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        function formatTime(secs) {
+            const m = Math.floor(secs / 60).toString().padStart(2, '0');
+            const s = (secs % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTimerUI() {
+            const display = document.getElementById('timer-display');
+            const statusText = document.getElementById('timer-status-text');
+            const toggleBtn = document.getElementById('btn-timer-toggle');
+            const modal = document.getElementById('modal-timer');
+
+            display.textContent = formatTime(timerSeconds);
+
+            if (timerSeconds === 0) {
+                statusText.textContent = '¡TIEMPO CUMPLIDO!';
+                toggleBtn.textContent = '↺ Volver a 1:30';
+                modal.classList.add('alarm-flashing');
+            } else if (isTimerRunning) {
+                statusText.textContent = 'Silencio en curso...';
+                toggleBtn.textContent = '⏸ Pausar';
+                modal.classList.remove('alarm-flashing');
+            } else {
+                statusText.textContent = timerSeconds === 90 ? 'Listo para iniciar' : 'En pausa';
+                toggleBtn.textContent = timerSeconds === 90 ? '▶ Iniciar 1:30' : '▶ Reanudar';
+                modal.classList.remove('alarm-flashing');
+            }
+        }
+
+        function startTimer() {
+            if (isTimerRunning) return;
+            if (timerSeconds <= 0) timerSeconds = 90;
+            isTimerRunning = true;
+            playBeep(660, 0.08);
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                if (timerSeconds <= 5 && timerSeconds > 0) {
+                    playBeep(880, 0.06);
+                }
+                if (timerSeconds <= 0) {
+                    timerSeconds = 0;
+                    stopTimer();
+                    playAlarmHorn();
+                }
+                updateTimerUI();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            isTimerRunning = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            updateTimerUI();
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timerSeconds = 90;
+            updateTimerUI();
+        }
+
+        window.openTimerModal = function(autoStart = false) {
+            const modal = document.getElementById('modal-timer');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateTimerUI();
+            if (autoStart) {
+                startTimer();
+            }
+        };
+
+        function closeTimerModal() {
+            stopTimer();
+            const modal = document.getElementById('modal-timer');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.classList.remove('alarm-flashing');
+        }
+
+        document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+            if (timerSeconds === 0) {
+                resetTimer();
+                startTimer();
+            } else if (isTimerRunning) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        });
+
+        document.getElementById('btn-timer-reset').addEventListener('click', resetTimer);
+        document.getElementById('btn-timer-close').addEventListener('click', closeTimerModal);
+
+        // Inicializar aplicación al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            createSnowflakes();
+            loadState();
+            renderTickets();
+        });
+    </script>
+</body>
+</html>
